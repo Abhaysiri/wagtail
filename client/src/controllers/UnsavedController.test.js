@@ -490,6 +490,9 @@ describe('UnsavedController', () => {
         'true',
       );
       expect(events['w-unsaved:clear']).toHaveLength(0);
+
+      // Should notify about the new edit, so that the preview can be updated
+      expect(events['w-unsaved:add']).toHaveLength(2);
     });
 
     it('should not show a confirmation message if forced but confirmation value is false', async () => {

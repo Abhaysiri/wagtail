@@ -169,8 +169,9 @@ export class UnsavedController extends Controller<HTMLFormElement> {
 
   checkIntervalValueChanged(newInterval: number) {
     if (this.forceValue) {
+      // Keep watching for further changes, so that listeners such as the preview
+      // panel still get notified when the user edits the form.
       this.hasEditsValue = true;
-      return;
     }
 
     if (!this.initialFormData) {
@@ -205,6 +206,10 @@ export class UnsavedController extends Controller<HTMLFormElement> {
     const initialFormData = this.formData;
     this.initialFormData = initialFormData;
     this.previousFormData = initialFormData;
+
+    // A forced form is already dirty, so there are no clean edits to watch for.
+    if (this.forceValue) return;
+
     this.dispatch('watch-edits', {
       cancelable: false,
       detail: { initialFormData },
@@ -215,10 +220,10 @@ export class UnsavedController extends Controller<HTMLFormElement> {
    * Clear the tracking changes values and messages.
    */
   clear() {
+    this.forceValue = false;
     this.setInitialFormData();
     this.hasEditsValue = false;
     this.hasCommentsValue = false;
-    this.forceValue = false;
   }
 
   /**
